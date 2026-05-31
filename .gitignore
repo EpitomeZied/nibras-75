@@ -1,0 +1,23 @@
+# Compiled binaries
+*.o
+*.out
+*.exe
+a.out
+
+# Build directories
+build/
+out/
+bin/
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db

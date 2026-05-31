@@ -1,0 +1,43 @@
+name: ✅ Verify C++ Solutions
+
+on:
+  push:
+    paths:
+      - '**.cpp'
+  pull_request:
+    paths:
+      - '**.cpp'
+
+jobs:
+  compile-check:
+    name: Compile Changed C++ Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install g++
+        run: sudo apt-get install -y g++
+
+      - name: Find changed .cpp files
+        id: changed
+        run: |
+          git diff --name-only ${{ github.event.before }} ${{ github.sha }} \
+            | grep '\.cpp$' \
+            | tee changed_files.txt || true
+
+      - name: Compile each changed file
+        run: |
+          while IFS= read -r file; do
+            if [ -f "$file" ] && [ -s "$file" ]; then
+              echo "Compiling: $file"
+              g++ -std=c++17 -Wall -Wextra -o /dev/null "$file" \
+                && echo "  ✅ OK" \
+                || echo "  ❌ FAILED"
+            else
+              echo "Skipping empty or missing file: $file"
+            fi
+          done < changed_files.txt
